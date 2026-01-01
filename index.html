@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Quiet Hub — Cozy Bear Café</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap');
+
+/* =======================
+   BODY
+======================= */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #f5dac7;
+  overflow-y: auto;   /* allow scrolling */
+  overflow-x: hidden;
+  padding-top: 20px;
+  padding-bottom: 140px; /* space for table */
+}
+
+/* =======================
+   BACKGROUND & WALLS
+======================= */
+.bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(#eec9b1,#fff0e6);
+  z-index: 0;
+}
+
+.left-wall, .right-wall {
+  position: fixed;
+  top: 0;
+  width: 28%; height: 100%;
+  z-index: 0;
+}
+
+.left-wall { left: 0; background: #f8e1cf; }
+.right-wall { right: 0; background: #f7d9c4; }
+
+.table {
+  position: fixed;
+  bottom: 0; left: 0;
+  width: 100%; height: 120px;
+  background: #a1765c;
+  box-shadow: 0 -5px 40px rgba(0,0,0,0.2);
+  z-index: 0;
+}
+
+/* =======================
+   PANELS
+======================= */
+.center, .quote-box, .streak, .timer, .music-box, .history, video {
+  position: relative; /* scrolls naturally */
+  z-index: 10;        /* floats above background & table */
+}
+
+/* Quote Panel */
+.quote-box {
+  position: fixed;
+  left: 2%; top: 50%;
+  transform: translateY(-50%);
+  width: 260px;
+  background: #fff8ed;
+  padding: 18px;
+  border-radius: 25px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+.quote-text {
+  font-size: 15px;
+  font-style: italic;
+}
+
+/* Streak Panel */
+.streak {
+  position: fixed;
+  right: 2%; top: 20%;
+  width: 260px;
+  background: #fff3e3;
+  padding: 16px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+.stats {
+  margin-top: 8px;
+  background: #ffe7cf;
+  padding: 8px;
+  border-radius: 15px;
+}
+
+/* Bear Images */
+.bear, .bear-img {
+  width: 120px;
+  display: block;
+  margin: 0 auto;
+}
+.bear-img {
+  width: 100%;
+  border-radius: 15px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+/* Center Study Panel */
+.center {
+  position: absolute;
+  width: 450px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff8f1;
+  padding: 25px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+}
+h1 {
+  margin: 5px;
+  color: #5c4639;
+}
+.subtitle {
+  font-size: 13px;
+  opacity: .7;
+}
+
+/* Timer */
+.timer {
+  font-size: 44px;
+  margin-top: 15px;
+  color: #3d2b21;
+}
+
+/* Buttons */
+button {
+  padding: 10px 22px;
+  border-radius: 14px;
+  border: 0;
+  margin: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.start { background: #cfa785; }
+.pause { background: #b8967c; }
+.stop { background: #9c7b66; }
+button:hover { filter: brightness(1.1); }
+
+/* Music Box */
+.music-box {
+  margin-top: 10px;
+  background: #ffe7d1;
+  border-radius: 15px;
+  padding: 10px;
+}
+
+/* History */
+.history {
+  text-align: left;
+  background: #ffefdd;
+  border-radius: 15px;
+  padding: 8px;
+  height: 120px;
+  overflow: auto;
+}
+
+/* Camera */
+video {
+  border-radius: 10px;
+  margin-top: 6px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="left-wall"></div>
+<div class="right-wall"></div>
+<div class="table"></div>
+
+<!-- Quote Panel -->
+<div class="quote-box">
+  <img src="https://i.pinimg.com/1200x/45/da/bf/45dabf3a4c593bd052e1dcbe792958e7.jpg" class="bear-img" id="quoteBear">
+  <h3>🌸 Cozy Motivation</h3>
+  <p class="quote-text" id="quote">“You don’t need to feel ready. You just need to begin.”</p>
+</div>
+
+<!-- Streak Panel -->
+<div class="streak">
+  <img src="https://i.pinimg.com/1200x/45/da/bf/45dabf3a4c593bd052e1dcbe792958e7.jpg" class="bear-img" id="streakBear">
+  <h3>🔥 Focus Streak</h3>
+  <p id="streakCount">0 Day Streak</p>
+  <div class="stats">
+    <p>Total Focus Time Today:</p>
+    <b id="dailyTime">00:00:00</b>
+  </div>
+</div>
+
+<!-- Center -->
+<div class="center">
+  <img src="https://i.pinimg.com/1200x/45/da/bf/45dabf3a4c593bd052e1dcbe792958e7.jpg" 
+       style="width:120px; border-radius:20px;">
+  <p class="subtitle">soft bear coffee study sanctuary</p>
+  <h1>Quiet Hub</h1>
+
+  <div class="timer" id="timer">00:00:00</div>
+  <button class="start" onclick="startTimer()">Start</button>
+  <button class="pause" onclick="pauseTimer()">Pause</button>
+  <button class="stop" onclick="stopTimer()">Stop</button>
+
+  <!-- Music -->
+  <div class="music-box">
+    <p>🎵 Coffee Shop Vibes</p>
+    <button id="prevBtn"><<</button>
+    <select id="music">
+      <option value="t-dpYIhKwxI">saino</option>
+      <option value="DpKI0zDPqRQ">eclipse</option>
+      <option value="VuNIsY6JdUw">belongg</option>
+      <option value="Qaj2TceZGGU">apurva</option>
+      <option value="ok2pqepWTLU">10cm</option>
+      <option value="HZUCoM_SZUo">sapana</option>
+    </select>
+    <button id="nextBtn">>></button>
+    <button id="playBtn">Play</button>
+    <button id="stopBtn">Stop</button>
+  </div>
+
+  <!-- YouTube player div -->
+  <div id="player"></div>
+
+  <!-- Camera -->
+  <h3>Accountability Cam 📷 (Optional)</h3>
+  <video id="cam" width="320" height="240" autoplay></video>
+  <button onclick="toggleCamera()">Toggle Camera</button>
+
+  <div class="history">
+    <b>📜 Session History</b>
+    <ul id="log"></ul>
+  </div>
+</div>
+
+<!-- =======================
+     SCRIPTS
+======================= -->
+<script>
+// Bear Images Cycle
+const bearImages = [
+  "https://i.pinimg.com/1200x/45/da/bf/45dabf3a4c593bd052e1dcbe792958e7.jpg",
+  "https://i.pinimg.com/736x/0a/5c/2b/0a5c2ba8dd822e2ac171bfc7ec9a7c09.jpg",
+  "https://i.pinimg.com/736x/c6/69/f4/c669f47fbf5ec8895886dfa822fdab9f.jpg",
+  "https://i.pinimg.com/736x/ea/be/dc/eabedc8a44327011b99eba41155d1dfb.jpg",
+  "https://i.pinimg.com/736x/7c/7e/68/7c7e68fd209b4239268bcf655dd0bdf7.jpg",
+  "https://i.pinimg.com/736x/e2/04/fb/e204fb09ebfbf90284819636f36eb15.jpg",
+  "https://i.pinimg.com/736x/70/f0/34/70f034d7fbcdc14bcff19964a86c1ac2.jpg",
+  "https://i.pinimg.com/736x/9b/41/04/9b410422b49c9cce3fb8fa0477acf5e8.jpg"
+];
+let qIndex=0,sIndex=0;
+document.getElementById('quoteBear').onclick = () => { 
+  qIndex = (qIndex + 1) % bearImages.length; 
+  document.getElementById('quoteBear').src = bearImages[qIndex]; 
+}
+document.getElementById('streakBear').onclick = () => { 
+  sIndex = (sIndex + 1) % bearImages.length; 
+  document.getElementById('streakBear').src = bearImages[sIndex]; 
+}
+
+// Timer & Streak
+let seconds=0, interval=null, running=false, dailySeconds=0, streak=0;
+function timerFormat(s){
+  let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60;
+  return (h<10?"0"+h:h)+":"+(m<10?"0"+m:m)+":"+(sec<10?"0"+sec:sec);
+}
+function update(){
+  seconds++; dailySeconds++;
+  document.getElementById("timer").innerText = timerFormat(seconds);
+  document.getElementById("dailyTime").innerText = timerFormat(dailySeconds);
+}
+function startTimer(){ if(!running){ interval=setInterval(update,1000); running=true; } }
+function pauseTimer(){ clearInterval(interval); running=false; }
+function stopTimer(){
+  clearInterval(interval); running=false;
+  if(seconds>0){
+    let li=document.createElement("li");
+    li.innerText = "Session: " + timerFormat(seconds);
+    document.getElementById("log").appendChild(li);
+  }
+  if(seconds>1800) streak++;
+  document.getElementById("streakCount").innerText = streak + " Day Streak";
+  seconds=0; document.getElementById("timer").innerText="00:00:00";
+}
+
+// Camera Preview
+let camStream=null;
+async function toggleCamera(){
+  const video=document.getElementById("cam");
+  if(camStream){
+    camStream.getTracks().forEach(t=>t.stop());
+    camStream=null; video.srcObject=null;
+    return;
+  }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:true});
+    video.srcObject = camStream;
+  } catch{
+    alert("Camera access denied.");
+  }
+}
+</script>
+
+<!-- Load YouTube API -->
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+// YouTube Music Player
+let player;
+let musicList = ["t-dpYIhKwxI","DpKI0zDPqRQ","VuNIsY6JdUw","Qaj2TceZGGU","ok2pqepWTLU","HZUCoM_SZUo"];
+let currentIndex = 0;
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('player', {
+    height: '0',
+    width: '0',
+    videoId: musicList[currentIndex],
+    events: {
+      'onReady': onPlayerReady,
+      'onStateChange': onPlayerStateChange
+    }
+  });
+}
+function onPlayerReady(event){}
+function onPlayerStateChange(event){
+  if(event.data === YT.PlayerState.ENDED) nextMusic();
+}
+
+// Buttons
+document.getElementById("playBtn").onclick = () => {
+  let sel = document.getElementById("music");
+  currentIndex = sel.selectedIndex;
+  player.loadVideoById(musicList[currentIndex]);
+  player.playVideo();
+};
+document.getElementById("stopBtn").onclick = () => player.stopVideo();
+document.getElementById("nextBtn").onclick = nextMusic;
+document.getElementById("prevBtn").onclick = prevMusic;
+
+function nextMusic() {
+  currentIndex = (currentIndex + 1) % musicList.length;
+  document.getElementById("music").selectedIndex = currentIndex;
+  player.loadVideoById(musicList[currentIndex]);
+  player.playVideo();
+}
+function prevMusic() {
+  currentIndex = (currentIndex - 1 + musicList.length) % musicList.length;
+  document.getElementById("music").selectedIndex = currentIndex;
+  player.loadVideoById(musicList[currentIndex]);
+  player.playVideo();
+}
+</script>
+
+</body>
+</html>
